@@ -12,14 +12,18 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-v16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Postman](https://img.shields.io/badge/Postman-API_Tested-FF6C37?logo=postman&logoColor=white)](https://www.postman.com/)
 [![Built with AI](https://img.shields.io/badge/Built_with-Antigravity_CLI_by_Google_DeepMind-8E24AA?logo=google&logoColor=white)](#-pengembangan-berbasis-ai)
+[![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code_by_Anthropic-D97757?logo=anthropic&logoColor=white)](#-pengembangan-berbasis-ai)
 
 ---
 
 ## 🤖 Pengembangan Berbasis AI (AI-Assisted Development)
 
-Repositori dan arsitektur aplikasi ini dirancang dan dikembangkan dengan kolaborasi bersama **Antigravity CLI** (Agentic AI Assistant oleh tim **Google DeepMind**). 
+Repositori dan arsitektur aplikasi ini dirancang dan dikembangkan dengan kolaborasi bersama dua AI coding assistant:
 
-Antigravity CLI bertindak sebagai **Senior AI Fullstack Developer** yang membantu:
+* **Antigravity CLI** — Agentic AI Assistant oleh tim **Google DeepMind**.
+* **Claude Code** (model **Claude Opus 5.5**) — Agentic AI Coding Assistant oleh **Anthropic**.
+
+Kedua asisten AI bertindak sebagai **Senior AI Fullstack Developer** yang membantu:
 * Merancang arsitektur monorepo modular (*Express.js REST API* & *Vite React Dashboard*).
 * Mendesain skema relasional database PostgreSQL untuk pencatatan stok dan rekonsiliasi.
 * Mengembangkan algoritma rekonsiliasi otomatis (*matching engine*) antara stok fisik keluar dan total omset penjualan.
@@ -104,12 +108,16 @@ Pada UMKM **Ayam Gepuk Bandar**, proses pencatatan stok bahan baku keluar serta 
 GepukRecon-AI/
 ├── backend/                  # REST API Server (Node.js & Express.js)
 │   ├── src/
-│   │   ├── config/           # Konfigurasi Database PostgreSQL
-│   │   ├── controllers/      # Controller bisnis (Stock, Recon, Forecast)
-│   │   ├── middlewares/      # Validasi & autentikasi
-│   │   ├── models/           # Query & definisi tabel database
+│   │   ├── config/           # Konfigurasi environment & koneksi PostgreSQL
+│   │   ├── controllers/      # Controller bisnis (Auth, Menu, Stock, Recon, Forecast, Dashboard)
+│   │   ├── db/               # schema.sql, migrasi & seed data sintetis
+│   │   ├── middlewares/      # Validasi, autentikasi JWT & error handler
+│   │   ├── models/           # Query database per tabel
 │   │   ├── routes/           # Endpoint API Express (/api/v1/...)
-│   │   ├── services/         # Algoritma Rekonsiliasi & Integrasi AI
+│   │   ├── services/         # Algoritma Rekonsiliasi & Integrasi AI (+ baseline Moving Average)
+│   │   ├── utils/            # Helper tanggal & error
+│   │   ├── validators/       # Skema validasi request (zod)
+│   │   ├── app.js            # Konfigurasi Express
 │   │   └── server.js         # Entry point aplikasi backend
 │   ├── .env.example          # Template konfigurasi environment backend
 │   └── package.json
@@ -118,9 +126,11 @@ GepukRecon-AI/
 │   ├── public/               # Asset statis & logo Ayam Gepuk Bandar
 │   ├── src/
 │   │   ├── assets/           # Ikon & style tambahan
-│   │   ├── components/       # Komponen UI (Navbar, Card, Modal, Tabel)
-│   │   ├── pages/            # Halaman Dashboard, Input Stok, Laporan
-│   │   ├── services/         # API Client (Axios / Fetch Helper)
+│   │   ├── components/       # Komponen UI (Layout, Card, Badge, ProtectedRoute)
+│   │   ├── context/          # AuthContext (sesi login)
+│   │   ├── pages/            # Login, Dashboard, Input Harian, Rekonsiliasi, Prediksi, Master Menu
+│   │   ├── services/         # API Client (Axios)
+│   │   ├── utils/            # Format Rupiah & tanggal
 │   │   ├── App.jsx           # Routing & Layout utama
 │   │   └── main.jsx          # Entry point React
 │   ├── index.html
@@ -132,7 +142,7 @@ GepukRecon-AI/
 │   ├── GepukRecon_Collection.json   # Postman Collection lengkap
 │   └── GepukRecon_Environment.json  # Environment variabel (baseUrl, token)
 │
-├── docs/                     # Dokumentasi pendukung & hasil interview
+├── docs/                     # Dokumentasi pendukung (kontrak AI service, dll.)
 ├── .gitignore
 └── README.md
 ```
@@ -155,6 +165,14 @@ Koleksi Postman telah disediakan di dalam folder `postman/` untuk mempermudah ti
    * `POST /api/v1/reconcile` — Memicu rekonsiliasi otomatis (stok vs omset)
    * `GET  /api/v1/reconcile/history` — Riwayat rekonsiliasi penutupan toko
    * `GET  /api/v1/ai/predict-stock` — Mengambil hasil rekomendasi stok 2–3 hari ke depan
+3. **Endpoint pendukung**:
+   * `GET  /api/v1/auth/me` — Profil user yang sedang login
+   * `POST/PUT/DELETE /api/v1/menus` — Kelola master menu & harga *(Kepala Toko)*
+   * `GET  /api/v1/stocks/out?date=` & `GET /api/v1/revenues/daily?date=` — Lihat data input per tanggal
+   * `GET  /api/v1/reconcile/:date` — Detail rekonsiliasi satu tanggal
+   * `GET  /api/v1/dashboard/summary?days=14` — Ringkasan dashboard *(Kepala Toko)*
+
+> Jalankan request **Auth → Login Kepala Toko** terlebih dahulu; token otomatis disimpan ke environment.
 
 ---
 
@@ -179,10 +197,23 @@ npm install
 # Salin file environment dan sesuaikan kredensial PostgreSQL Anda
 cp .env.example .env
 
+# Buat database (sekali saja), lalu buat tabel & isi data contoh
+createdb -U postgres gepukrecon
+npm run db:migrate
+npm run db:seed
+
 # Jalankan server dalam mode development
 npm run dev
 ```
 *Backend default berjalan pada: `http://localhost:5000`*
+
+> `npm run db:seed` **menghapus seluruh data** lalu mengisi akun demo, **57 master menu sesuai papan menu Ayam Gepuk Bandar** (Paket, Tanpa Nasi, Tambahan, Minuman), dan 30 hari data historis **sintetis** (jumlah porsi masih perkiraan).
+
+**Akun demo:**
+| Role | Username | Password |
+| :--- | :--- | :--- |
+| Kepala Toko | `kepala` | `kepala123` |
+| Crew Toko | `crew` | `crew123` |
 
 ### 3. Setup Frontend (Vite + React)
 ```bash
@@ -193,6 +224,9 @@ npm install
 npm run dev
 ```
 *Frontend default berjalan pada: `http://localhost:5173`*
+
+### 4. Modul AI (opsional)
+Selama AI service belum tersedia, endpoint prediksi memakai **baseline Moving Average**. Untuk menghubungkan model AI, isi `ML_SERVICE_URL` di `backend/.env` dan ikuti kontrak di [`docs/kontrak-ai-service.md`](docs/kontrak-ai-service.md).
 
 ---
 
