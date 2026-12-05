@@ -4,7 +4,7 @@ import * as stockModel from '../models/stock.model.js';
 
 export async function saveStockOut(req, res) {
   const { date, items } = req.body;
-  await withTransaction((client) => stockModel.upsertMany(client, date, items, req.user.id));
+  await withTransaction((client) => stockModel.replaceForDate(client, date, items, req.user.id));
   const saved = await stockModel.findByDate(date);
   res.status(201).json({ status: 'success', message: 'Data stok keluar berhasil disimpan', data: { date, items: saved } });
 }

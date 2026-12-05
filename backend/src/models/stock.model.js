@@ -1,8 +1,21 @@
 import { query } from '../config/db.js';
 import { CATEGORY_ORDER_SQL } from './menu.model.js';
 
-/** Simpan/perbarui porsi keluar per menu untuk satu tanggal (upsert). */
-export async function upsertMany(client, date, items, userId) {
+/**
+ * Simpan porsi keluar satu tanggal. `items` adalah isian lengkap hari itu:
+ * menu aktif yang tidak dikirim (dikosongkan di form) dihapus agar angka lama tidak tertinggal.
+ * Baris menu nonaktif tidak disentuh karena tidak tampil di form input.
+ */
+export async function replaceForDate(client, date, items, userId) {
+  await client.query(
+    `DELETE FROM stock_outs s
+      USING menus m
+      WHERE m.id = s.menu_id
+        AND m.is_active = TRUE
+        AND s.date = $1
+        AND s.menu_id <> ALL($2::int[])`,
+    [date, items.map((i) => i.menuId)],
+  );
   for (const item of items) {
     await client.query(
       `INSERT INTO stock_outs (date, menu_id, quantity, created_by)
