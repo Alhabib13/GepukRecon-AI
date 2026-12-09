@@ -1,0 +1,249 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+
+:root {
+    --black: #18181B;
+    --charcoal: #27272A;
+    --gray-dark: #52525B;
+    --gray-muted: #71717A;
+    --gray-light: #E4E4E7;
+    --canvas: #E6E8EC;
+    --card-white: rgba(255, 255, 255, 0.92);
+    --card-border: rgba(255, 255, 255, 0.95);
+    --card-shadow: 0 10px 30px -6px rgba(24, 24, 27, 0.06), 0 2px 6px -1px rgba(24, 24, 27, 0.03);
+}
+
+html, body, [class*="css"] {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.stApp {
+    background-color: var(--canvas) !important;
+    background-image:
+        radial-gradient(ellipse at 15% 15%, rgba(255, 255, 255, 0.85) 0%, transparent 48%),
+        radial-gradient(ellipse at 85% 20%, rgba(212, 212, 216, 0.65) 0%, transparent 45%),
+        radial-gradient(ellipse at 50% 90%, rgba(255, 255, 255, 0.7) 0%, transparent 50%) !important;
+    background-attachment: fixed !important;
+    color: var(--black) !important;
+}
+
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
+    background: transparent !important;
+}
+
+.block-container {
+    max-width: 1480px;
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
+}
+
+h1, h2, h3 {
+    color: var(--black) !important;
+    letter-spacing: -0.035em;
+}
+
+h1 {
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+
+/*SIDEBAR*/
+
+section[data-testid="stSidebar"] {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 6px 0 30px rgba(24, 24, 27, 0.04) !important;
+}
+
+section[data-testid="stSidebar"] > div {
+    background: transparent !important;
+}
+
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3 {
+    color: var(--black) !important;
+}
+
+section[data-testid="stSidebar"] p {
+    color: var(--gray-muted) !important;
+}
+
+
+/*BENTO KPI CARDS*/
+
+[data-testid="stMetric"] {
+    background: var(--card-white) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid var(--card-border) !important;
+    border-radius: 22px !important;
+    padding: 20px 22px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    box-shadow: var(--card-shadow) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-testid="stMetric"]:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px -6px rgba(24, 24, 27, 0.1) !important;
+}
+
+[data-testid="stMetricLabel"] {
+    color: var(--gray-muted) !important;
+    font-weight: 600 !important;
+    font-size: 0.82rem !important;
+}
+
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] > div {
+    color: var(--black) !important;
+    font-weight: 800 !important;
+    font-size: clamp(1.1rem, 1.5vw, 1.38rem) !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+}
+
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stMetric"] {
+    background: linear-gradient(145deg, #1F1F23 0%, #121215 100%) !important;
+    border: 1px solid #27272A !important;
+    box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.22) !important;
+}
+
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stMetricLabel"],
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stMetricLabel"] p {
+    color: #A1A1AA !important;
+}
+
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stMetricValue"],
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stMetricValue"] > div {
+    color: #FFFFFF !important;
+}
+
+
+/*SEAMLESS CHART & DATAFRAME CARDS*/
+
+[data-testid="stPlotlyChart"],
+[data-testid="stDataFrame"] {
+    background: var(--card-white) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid var(--card-border) !important;
+    border-radius: 22px !important;
+    padding: 14px !important;
+    box-shadow: var(--card-shadow) !important;
+    overflow: hidden !important;
+}
+
+[data-testid="stPlotlyChart"] .js-plotly-plot .plotly .main-svg {
+    background: transparent !important;
+}
+
+[data-testid="stPlotlyChart"] .js-plotly-plot .plotly .bglayer rect {
+    fill: transparent !important;
+}
+
+
+/*DATE INPUT & SELECTBOX*/
+
+[data-testid="stDateInput"] label,
+[data-testid="stSelectbox"] label {
+    color: var(--gray-dark) !important;
+    font-weight: 600 !important;
+    font-size: 0.82rem !important;
+}
+
+[data-testid="stDateInput"] input,
+[data-testid="stSelectbox"] > div > div {
+    background: var(--card-white) !important;
+    color: var(--black) !important;
+    border: 1px solid rgba(212, 212, 216, 0.8) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.03) !important;
+}
+
+[data-testid="stDateInput"] input:focus {
+    border-color: var(--black) !important;
+    box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.12) !important;
+}
+
+
+/*ALERT BANNER*/
+
+[data-testid="stAlert"] {
+    background: var(--card-white) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--card-border) !important;
+    border-left: 3px solid var(--black) !important;
+    border-radius: 16px !important;
+    color: var(--gray-dark) !important;
+    box-shadow: var(--card-shadow) !important;
+}
+
+[data-testid="stAlert"] p {
+    color: var(--gray-dark) !important;
+}
+
+
+/*BUTTONS & ANIMATION*/
+
+.stButton > button,
+.stDownloadButton > button {
+    background: var(--black) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 999px !important;
+    padding: 0.45rem 1.2rem !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease;
+}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    background: var(--charcoal) !important;
+    transform: translateY(-2px);
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.main .block-container {
+    animation: fadeUp 0.35s ease-out;
+}
+
+
+[data-testid="stSidebarNav"] {
+    display: none !important;
+}
+
+header[data-testid="stHeader"] {
+    background: transparent !important;
+}
+
+[data-testid="stToolbar"] {
+    background: transparent !important;
+}
