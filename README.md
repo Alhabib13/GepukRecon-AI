@@ -35,6 +35,7 @@ Proyek ini merupakan bagian dari program **Asah 2026** yang diselenggarakan oleh
 * **ID Tim**: `A26-CS192`
 * **Mitra UMKM**: Ayam Gepuk Bandar (Bidang *Food and Beverage*)
 * **Repository**: [https://github.com/Alhabib13/GepukRecon-AI.git](https://github.com/Alhabib13/GepukRecon-AI.git)
+* **Link Dashboard (Streamlit)**: https://gepukrecon-ai-8ueuqwcc7jbtjvf4rccbkg.streamlit.app/
 
 ###  Anggota Tim A26-CS192:
 | ID Anggota | Nama | Alur Pembelajaran (Path) | Peran dalam Proyek |
