@@ -10,6 +10,9 @@ import * as revenue from '../controllers/revenue.controller.js';
 import * as recon from '../controllers/reconciliation.controller.js';
 import * as forecast from '../controllers/forecast.controller.js';
 import * as dashboard from '../controllers/dashboard.controller.js';
+import * as ingredient from '../controllers/ingredient.controller.js';
+import * as shift from '../controllers/shift.controller.js';
+import * as shiftSchemas from '../validators/shiftSchemas.js';
 
 const router = Router();
 const KEPALA = 'kepala_toko';
@@ -43,5 +46,14 @@ router.get('/reconcile/:date', h(recon.detail));
 // AI prediksi stok & dashboard
 router.get('/ai/predict-stock', validate(s.forecastQuerySchema, 'query'), h(forecast.predictStock));
 router.get('/dashboard/summary', authorize(KEPALA), validate(s.summaryQuerySchema, 'query'), h(dashboard.summary));
+
+// Bahan & rekonsiliasi per shift
+router.get('/ingredients', h(ingredient.list));
+router.get('/shifts/current', h(shift.current));
+router.get('/shifts', validate(shiftSchemas.shiftListQuerySchema, 'query'), h(shift.list));
+router.post('/shifts/open', validate(shiftSchemas.openShiftSchema), h(shift.open));
+router.get('/shifts/:id', h(shift.detail));
+router.post('/shifts/:id/close', validate(shiftSchemas.closeShiftSchema), h(shift.close));
+router.post('/shifts/:id/verify', h(shift.verify));
 
 export default router;

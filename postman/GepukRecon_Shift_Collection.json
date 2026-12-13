@@ -1,0 +1,305 @@
+{
+  "info": {
+    "name": "GepukRecon-AI Shift API",
+    "description": "Endpoint rekonsiliasi per shift. Jalankan berurutan dari atas. Login dulu lewat koleksi utama (Login Kepala Toko / Login Crew) agar variabel token terisi. Untuk mengulang dari awal: npm run db:reset di folder backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "shiftId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Shift",
+      "item": [
+        {
+          "name": "1. Daftar Bahan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ingredients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ingredients"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Buka Shift A (shift pertama + stok awal: ayam paha 300)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/shifts/open",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shifts",
+                "open"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"A\",\n  \"openingStocks\": [\n    {\n      \"ingredientId\": 2,\n      \"quantity\": 300\n    },\n    {\n      \"ingredientId\": 21,\n      \"quantity\": 50\n    },\n    {\n      \"ingredientId\": 22,\n      \"quantity\": 20\n    },\n    {\n      \"ingredientId\": 23,\n      \"quantity\": 250\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Stok awal manual hanya dipakai pada shift PERTAMA. Setelahnya otomatis dari stok fisik shift sebelumnya."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('shiftId', pm.response.json().data.shift.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Shift Saat Ini",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shifts/current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shifts",
+                "current"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Tutup Shift: contoh stok 300, terjual 200, fisik 87 (selisih -13)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/shifts/{{shiftId}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shifts",
+                "{{shiftId}}",
+                "close"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stocks\": [\n    {\n      \"ingredientId\": 1,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 2,\n      \"stockIn\": 0,\n      \"physicalStock\": 87\n    },\n    {\n      \"ingredientId\": 3,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 4,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 5,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 6,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 7,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 8,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 9,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 10,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 11,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 12,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 13,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 14,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 15,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 16,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 17,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 18,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 19,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 20,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 21,\n      \"stockIn\": 0,\n      \"physicalStock\": 30\n    },\n    {\n      \"ingredientId\": 22,\n      \"stockIn\": 0,\n      \"physicalStock\": 12\n    },\n    {\n      \"ingredientId\": 23,\n      \"stockIn\": 0,\n      \"physicalStock\": 50\n    }\n  ],\n  \"adjustments\": [],\n  \"sales\": [\n    {\n      \"menuId\": 1,\n      \"quantity\": 200\n    }\n  ],\n  \"cash\": {\n    \"cashierTotalReported\": 2000000,\n    \"cashExpected\": 1500000,\n    \"cashCounted\": 1440000\n  },\n  \"note\": \"uji coba shift A\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const s = pm.response.json().data.shift;",
+                  "pm.test('ada selisih ayam paha', () => pm.expect(s.stocks.find(x => x.ingredientName === 'Ayam paha').difference).to.eql(-13));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4b. Tutup Shift: stok fisik kosong (validasi, harus 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/shifts/{{shiftId}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shifts",
+                "{{shiftId}}",
+                "close"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stocks\": [\n    {\n      \"ingredientId\": 1,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 2,\n      \"stockIn\": 0,\n      \"physicalStock\": \"\"\n    },\n    {\n      \"ingredientId\": 3,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 4,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 5,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 6,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 7,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 8,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 9,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 10,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 11,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 12,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 13,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 14,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 15,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 16,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 17,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 18,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 19,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 20,\n      \"stockIn\": 0,\n      \"physicalStock\": 0\n    },\n    {\n      \"ingredientId\": 21,\n      \"stockIn\": 0,\n      \"physicalStock\": 30\n    },\n    {\n      \"ingredientId\": 22,\n      \"stockIn\": 0,\n      \"physicalStock\": 12\n    },\n    {\n      \"ingredientId\": 23,\n      \"stockIn\": 0,\n      \"physicalStock\": 50\n    }\n  ],\n  \"adjustments\": [],\n  \"sales\": [\n    {\n      \"menuId\": 1,\n      \"quantity\": 200\n    }\n  ],\n  \"cash\": {\n    \"cashierTotalReported\": 2000000,\n    \"cashExpected\": 1500000,\n    \"cashCounted\": 1440000\n  },\n  \"note\": \"uji coba shift A\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Verifikasi Serah Terima (Login Kepala Toko dulu; pembuat tidak boleh verifikasi sendiri)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shifts/{{shiftId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shifts",
+                "{{shiftId}}",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Buka Shift B (stok awal otomatis dari shift A)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/shifts/open",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shifts",
+                "open"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"B\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('shiftId', pm.response.json().data.shift.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Riwayat Shift",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shifts?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shifts"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "8. Detail Shift",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shifts/{{shiftId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shifts",
+                "{{shiftId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
