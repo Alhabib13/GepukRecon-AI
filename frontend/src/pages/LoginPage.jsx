@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getErrorMessage } from '../services/api.js';
@@ -11,6 +11,17 @@ export default function LoginPage() {
   const [form, setForm] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [slow, setSlow] = useState(false);
+
+  // Bila server belum menjawab setelah 5 detik, kemungkinan sedang bangun dari mode tidur
+  useEffect(() => {
+    if (!submitting) {
+      setSlow(false);
+      return undefined;
+    }
+    const t = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(t);
+  }, [submitting]);
 
   if (user) return <Navigate to="/" replace />;
 
@@ -69,6 +80,11 @@ export default function LoginPage() {
           <button type="submit" className="btn-primary w-full" disabled={submitting}>
             {submitting ? 'Memproses...' : 'Masuk'}
           </button>
+          {slow && (
+            <p className="mt-3 text-center text-sm text-slate-500" role="status">
+              Server sedang dinyalakan, biasanya kurang dari 1 menit. Tunggu sebentar ya.
+            </p>
+          )}
         </form>
       </div>
     </div>

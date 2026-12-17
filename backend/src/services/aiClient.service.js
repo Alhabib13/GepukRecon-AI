@@ -23,7 +23,11 @@ export async function callAi(path, { method = 'GET', body, timeoutMs = env.ai.fo
   try {
     res = await fetchImpl(`${env.ai.serviceUrl}${path}`, {
       method,
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      headers: {
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        // Token bersama dengan AI service (wajib saat online, lihat AI_SERVICE_TOKEN)
+        ...(env.ai.serviceToken ? { 'X-Service-Token': env.ai.serviceToken } : {}),
+      },
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(timeoutMs),
     });

@@ -246,6 +246,12 @@ Lalu isi `AI_SERVICE_URL=http://localhost:8000` di `backend/.env` (opsional `APP
 
 ---
 
+##  Deploy Online
+
+Frontend, backend, dan AI service di-deploy ke **Render** lewat `render.yaml`, database di **Neon**, dan dashboard Data Science di **Streamlit Community Cloud**. Langkah lengkap: [`docs/deploy.md`](docs/deploy.md).
+
+---
+
 ##  Rencana Pengerjaan (Timeline 4 Minggu)
 
 * **Minggu 1 (30 Okt – 5 Nov 2026)**: Inisiasi proyek, analisis kebutuhan, pembuatan data sintetis, perancangan ERD database, wireframe UI/UX, dan setup repository.

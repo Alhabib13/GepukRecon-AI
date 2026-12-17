@@ -8,13 +8,16 @@ Dokumentasi interaktif Swagger/OpenAPI tersedia otomatis di:
 
 from __future__ import annotations
 
+import hmac
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 AI_ROOT = Path(__file__).resolve().parents[1]
 if str(AI_ROOT) not in sys.path:
@@ -51,6 +54,20 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Bila AI_SERVICE_TOKEN diisi (wajib saat online), endpoint /api/* hanya bisa dipanggil
+# oleh backend yang mengirim header X-Service-Token yang sama. Mencegah orang lain
+# menghabiskan kuota Gemini. /health dan /docs tetap terbuka.
+_SERVICE_TOKEN = os.getenv("AI_SERVICE_TOKEN", "").strip()
+
+
+@app.middleware("http")
+async def require_service_token(request: Request, call_next):
+    if _SERVICE_TOKEN and request.url.path.startswith("/api/") and request.method != "OPTIONS":
+        sent = request.headers.get("x-service-token", "")
+        if not hmac.compare_digest(sent, _SERVICE_TOKEN):
+            return JSONResponse(status_code=401, content={"detail": "Token layanan tidak valid"})
+    return await call_next(request)
 
 
 @app.get("/health", tags=["System"])

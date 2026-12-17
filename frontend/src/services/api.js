@@ -10,7 +10,8 @@ export const tokenStorage = {
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
-  timeout: 15000,
+  // Server gratis (Render) bisa butuh ±1 menit untuk bangun dari mode tidur
+  timeout: Number(import.meta.env.VITE_API_TIMEOUT_MS) || 70000,
 });
 
 api.interceptors.request.use((config) => {
