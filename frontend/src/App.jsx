@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
-import { useAuth } from './context/AuthContext.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import InputHarianPage from './pages/InputHarianPage.jsx';
@@ -13,11 +12,8 @@ import ShiftPage from './pages/ShiftPage.jsx';
 import ShiftDetailPage from './pages/ShiftDetailPage.jsx';
 import RiwayatShiftPage from './pages/RiwayatShiftPage.jsx';
 import CaraPakaiPage from './pages/CaraPakaiPage.jsx';
-
-function HomeRedirect() {
-  const { user } = useAuth();
-  return <Navigate to={user?.role === 'kepala_toko' ? '/dashboard' : '/shift'} replace />;
-}
+import BerandaPage from './pages/BerandaPage.jsx';
+import LainnyaPage from './pages/LainnyaPage.jsx';
 
 export default function App() {
   return (
@@ -26,7 +22,9 @@ export default function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
-          <Route index element={<HomeRedirect />} />
+          <Route index element={<Navigate to="/beranda" replace />} />
+          <Route path="beranda" element={<BerandaPage />} />
+          <Route path="lainnya" element={<LainnyaPage />} />
           <Route path="shift" element={<ShiftPage />} />
           <Route path="shift/riwayat" element={<RiwayatShiftPage />} />
           <Route path="shift/:id" element={<ShiftDetailPage />} />

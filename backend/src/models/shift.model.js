@@ -31,9 +31,11 @@ export async function list({ status, from, to, limit }) {
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
   const { rows } = await query(
     `SELECT s.id, s.shift_date AS date, s.code, s.status, s.opened_at AS "openedAt", s.closed_at AS "closedAt",
-            uc.name AS "closedByName",
+            s.closed_by AS "closedBy", uc.name AS "closedByName",
             (SELECT COUNT(*) FROM shift_stocks ss WHERE ss.shift_id = s.id AND ss.status = 'DISCREPANCY') AS "stockDiscrepancies",
-            sc.status AS "cashStatus"
+            (SELECT COALESCE(SUM(ss.difference_value), 0) FROM shift_stocks ss
+              WHERE ss.shift_id = s.id AND ss.status = 'DISCREPANCY') AS "discrepancyValue",
+            sc.status AS "cashStatus", sc.sales_total_computed AS "salesTotal"
        FROM shifts s
        LEFT JOIN users uc ON uc.id = s.closed_by
        LEFT JOIN shift_cash sc ON sc.shift_id = s.id
@@ -102,7 +104,7 @@ export async function insertOpeningStocks(client, shiftId, rows) {
 
 export async function findStocks(shiftId, db = { query }) {
   const { rows } = await db.query(
-    `SELECT ss.ingredient_id AS "ingredientId", i.name AS "ingredientName", i.unit,
+    `SELECT ss.ingredient_id AS "ingredientId", i.code AS "ingredientCode", i.name AS "ingredientName", i.unit,
             i.tolerance_percent AS "tolerancePercent", i.tolerance_min_unit AS "toleranceMinUnit", i.unit_cost AS "unitCost",
             ss.opening_stock AS "openingStock", ss.stock_in AS "stockIn", ss.physical_stock AS "physicalStock",
             ss.theoretical_used AS "theoreticalUsed", ss.adjustments, ss.expected_stock AS "expectedStock",

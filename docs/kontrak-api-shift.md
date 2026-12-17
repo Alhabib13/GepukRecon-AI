@@ -15,6 +15,7 @@ Format respons sama dengan API lain: `{ "status": "success" | "fail", "message":
 | GET | `/ingredients` | Daftar bahan aktif (id, nama, satuan, toleransi) |
 | GET | `/shifts/current` | Detail shift yang sedang terbuka, atau `{ "shift": null }` |
 | POST | `/shifts/open` | Buka shift |
+| POST | `/shifts/:id/preview` | Hitung selisih dari isian sementara **tanpa menyimpan** (untuk layar cek ulang) |
 | POST | `/shifts/:id/close` | Tutup shift dan hitung rekonsiliasi |
 | POST | `/shifts/:id/verify` | Verifikasi serah terima |
 | GET | `/shifts?status=&from=&to=&limit=` | Riwayat (limit default 30), memuat jumlah bahan selisih dan status kas |
@@ -42,6 +43,13 @@ Format respons sama dengan API lain: `{ "status": "success" | "fail", "message":
 - `adjustments.reason`: `rusak` | `retur` | `dikonsumsi_crew` | `tumpah` | `lainnya`.
 - `sales`: satu menu hanya sekali. Menu tanpa resep (minuman, sambal, dll.) diterima dan dilaporkan di `untrackedMenus`.
 - `cash`: ketiganya opsional (`null` bila tidak diisi). `cashierTotalReported` = total omset menurut kasir (validasi silang dengan Σ terjual × harga), `cashExpected` = total tunai menurut kasir, `cashCounted` = uang tunai yang dihitung.
+
+## POST /shifts/:id/preview
+Body sama persis dengan `/close`, aturan validasinya juga sama (400 bila ada stok fisik yang kosong atau shift sudah ditutup). Tidak ada data yang disimpan dan shift tetap terbuka.
+
+Respons `data.preview`: `stocks` (baris rekonsiliasi per bahan, format sama dengan detail shift), `cash`, `summary` (`stockMatch`, `stockDiscrepancies`, `cashStatus`, `overallStatus`), `untrackedMenus`, `warnings`. Frontend memakainya di langkah 3 Tutup Shift untuk menandai angka yang kemungkinan salah ketik.
+
+`GET /shifts` kini juga mengembalikan `closedBy`, `discrepancyValue` (total nilai rupiah selisih stok) dan `salesTotal` per shift; `GET /shifts/:id` memuat `ingredientCode` di setiap baris stok.
 
 ### Rumus
 ```

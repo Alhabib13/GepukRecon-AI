@@ -227,7 +227,7 @@ export default function ShiftDetailPage() {
         )}
 
         <div className="flex flex-wrap gap-2 pb-4">
-          <button type="button" className="btn-primary" onClick={() => navigate('/shift')}>Selesai</button>
+          <button type="button" className="btn-primary" onClick={() => navigate('/beranda')}>Selesai</button>
           <Link to="/shift/riwayat" className="btn-secondary">Riwayat shift</Link>
         </div>
       </div>

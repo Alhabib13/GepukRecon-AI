@@ -23,8 +23,8 @@ export default function LoginPage() {
     setSubmitting(true);
     setError('');
     try {
-      const loggedIn = await login(form.username.trim(), form.password);
-      const fallback = loggedIn.role === 'kepala_toko' ? '/dashboard' : '/input';
+      await login(form.username.trim(), form.password);
+      const fallback = '/beranda';
       navigate(location.state?.from?.pathname || fallback, { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));

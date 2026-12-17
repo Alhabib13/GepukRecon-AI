@@ -71,6 +71,77 @@ export async function openShift({ code, date, openingStocks }, user) {
   });
 }
 
+/** Validasi isian tutup shift lalu hitung rekonsiliasinya (tanpa menyimpan). */
+async function reconcilePayload(client, id, payload) {
+  const openingRows = await shiftModel.findStocks(id, client);
+  const byId = new Map(openingRows.map((r) => [r.ingredientId, r]));
+
+  // Stok: semua bahan wajib diisi stok fisiknya
+  const provided = new Map();
+  for (const s of payload.stocks) {
+    if (!byId.has(s.ingredientId)) throw ApiError.badRequest(`Bahan dengan id ${s.ingredientId} tidak termasuk dalam shift ini`);
+    if (provided.has(s.ingredientId)) throw ApiError.badRequest(`Bahan ${byId.get(s.ingredientId).ingredientName} terisi lebih dari satu kali`);
+    provided.set(s.ingredientId, s);
+  }
+  const missing = openingRows.filter((r) => !provided.has(r.ingredientId)).map((r) => r.ingredientName);
+  if (missing.length) throw ApiError.badRequest(`Stok fisik belum diisi untuk: ${missing.join(', ')}`, { stocks: missing });
+
+  for (const a of payload.adjustments) {
+    if (!byId.has(a.ingredientId)) throw ApiError.badRequest(`Penyesuaian untuk bahan id ${a.ingredientId} tidak valid`);
+  }
+
+  // Penjualan
+  const menuIds = payload.sales.map((s) => s.menuId);
+  if (new Set(menuIds).size !== menuIds.length) throw ApiError.badRequest('Satu menu hanya boleh muncul sekali di daftar penjualan');
+  const menuRows = await shiftModel.findMenusByIds(client, menuIds);
+  const menus = new Map(menuRows.map((m) => [m.id, { name: m.name, price: m.price }]));
+  const unknown = menuIds.filter((m) => !menus.has(m));
+  if (unknown.length) throw ApiError.badRequest(`Menu tidak ditemukan: id ${unknown.join(', ')}`);
+  const recipes = await shiftModel.findRecipes(client, menuIds);
+
+  const result = calculateShiftReconciliation({
+    stocks: openingRows.map((r) => ({
+      ...r,
+      stockIn: provided.get(r.ingredientId).stockIn,
+      physicalStock: provided.get(r.ingredientId).physicalStock,
+    })),
+    sales: payload.sales,
+    recipes,
+    adjustments: payload.adjustments,
+    menus,
+    cash: payload.cash,
+  });
+
+  return result;
+}
+
+/**
+ * Pratinjau tutup shift: hitung selisih dari isian sementara TANPA menyimpan apa pun,
+ * agar crew bisa memeriksa angka yang janggal (salah ketik) sebelum shift dikunci.
+ */
+export async function previewClose(id, payload) {
+  return withTransaction(async (client) => {
+    const locked = await shiftModel.lockById(client, id);
+    if (!locked) throw ApiError.notFound('Shift tidak ditemukan');
+    if (locked.status !== 'OPEN') throw ApiError.badRequest('Shift ini sudah ditutup');
+
+    const result = await reconcilePayload(client, id, payload);
+    const discrepancies = result.stocks.filter((r) => r.status === 'DISCREPANCY');
+    return {
+      stocks: result.stocks,
+      cash: result.cash,
+      summary: {
+        stockMatch: result.stocks.length - discrepancies.length,
+        stockDiscrepancies: discrepancies.length,
+        cashStatus: result.cash?.status ?? null,
+        overallStatus: discrepancies.length > 0 || result.cash?.status === 'DISCREPANCY' ? 'DISCREPANCY' : 'MATCH',
+      },
+      untrackedMenus: result.untrackedMenus,
+      warnings: result.warnings,
+    };
+  });
+}
+
 /** Tutup shift: simpan stok fisik, penyesuaian, penjualan, dan uang; lalu hitung rekonsiliasinya. */
 export async function closeShift(id, payload, user) {
   return withTransaction(async (client) => {
@@ -78,44 +149,7 @@ export async function closeShift(id, payload, user) {
     if (!locked) throw ApiError.notFound('Shift tidak ditemukan');
     if (locked.status !== 'OPEN') throw ApiError.badRequest('Shift ini sudah ditutup');
 
-    const openingRows = await shiftModel.findStocks(id, client);
-    const byId = new Map(openingRows.map((r) => [r.ingredientId, r]));
-
-    // Stok: semua bahan wajib diisi stok fisiknya
-    const provided = new Map();
-    for (const s of payload.stocks) {
-      if (!byId.has(s.ingredientId)) throw ApiError.badRequest(`Bahan dengan id ${s.ingredientId} tidak termasuk dalam shift ini`);
-      if (provided.has(s.ingredientId)) throw ApiError.badRequest(`Bahan ${byId.get(s.ingredientId).ingredientName} terisi lebih dari satu kali`);
-      provided.set(s.ingredientId, s);
-    }
-    const missing = openingRows.filter((r) => !provided.has(r.ingredientId)).map((r) => r.ingredientName);
-    if (missing.length) throw ApiError.badRequest(`Stok fisik belum diisi untuk: ${missing.join(', ')}`, { stocks: missing });
-
-    for (const a of payload.adjustments) {
-      if (!byId.has(a.ingredientId)) throw ApiError.badRequest(`Penyesuaian untuk bahan id ${a.ingredientId} tidak valid`);
-    }
-
-    // Penjualan
-    const menuIds = payload.sales.map((s) => s.menuId);
-    if (new Set(menuIds).size !== menuIds.length) throw ApiError.badRequest('Satu menu hanya boleh muncul sekali di daftar penjualan');
-    const menuRows = await shiftModel.findMenusByIds(client, menuIds);
-    const menus = new Map(menuRows.map((m) => [m.id, { name: m.name, price: m.price }]));
-    const unknown = menuIds.filter((m) => !menus.has(m));
-    if (unknown.length) throw ApiError.badRequest(`Menu tidak ditemukan: id ${unknown.join(', ')}`);
-    const recipes = await shiftModel.findRecipes(client, menuIds);
-
-    const result = calculateShiftReconciliation({
-      stocks: openingRows.map((r) => ({
-        ...r,
-        stockIn: provided.get(r.ingredientId).stockIn,
-        physicalStock: provided.get(r.ingredientId).physicalStock,
-      })),
-      sales: payload.sales,
-      recipes,
-      adjustments: payload.adjustments,
-      menus,
-      cash: payload.cash,
-    });
+    const result = await reconcilePayload(client, id, payload);
 
     for (const row of result.stocks) await shiftModel.saveStockResult(client, id, row);
     await shiftModel.replaceAdjustments(client, id, payload.adjustments, user.id);

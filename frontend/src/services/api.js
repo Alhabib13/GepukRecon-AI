@@ -88,6 +88,7 @@ export const shiftApi = {
   list: (params) => api.get('/shifts', { params }).then((r) => r.data.data.items),
   detail: (id) => api.get(`/shifts/${id}`).then((r) => r.data.data.shift),
   open: (payload) => api.post('/shifts/open', payload).then((r) => r.data),
+  preview: (id, payload) => api.post(`/shifts/${id}/preview`, payload).then((r) => r.data.data.preview),
   close: (id, payload) => api.post(`/shifts/${id}/close`, payload).then((r) => r.data),
   verify: (id) => api.post(`/shifts/${id}/verify`).then((r) => r.data),
 };

@@ -104,3 +104,26 @@ export function formatDateTime(iso) {
   if (!iso) return '-';
   return new Date(iso).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
+
+/** Kelompok bahan untuk filter cepat di form stok (berdasarkan kode bahan). */
+const GROUP_BY_CODE = {
+  Ayam: ['ayam_dada', 'ayam_paha', 'sayap', 'ati_ampela', 'ceker', 'kulit', 'brutu', 'kepala', 'usus'],
+  Ikan: ['udang', 'nila', 'gurami', 'lele', 'bandeng', 'ikan_asin'],
+  Lauk: ['telur', 'telur_puyuh', 'tahu', 'tempe', 'terong'],
+  Pokok: ['beras', 'minyak', 'lalapan'],
+};
+export const INGREDIENT_GROUPS = Object.keys(GROUP_BY_CODE);
+export function ingredientGroup(code) {
+  for (const [group, codes] of Object.entries(GROUP_BY_CODE)) if (codes.includes(code)) return group;
+  return 'Lainnya';
+}
+
+/** Rupiah ringkas: 4.200.000 → 'Rp 4,2 jt', 48.300 → 'Rp 48 rb' */
+export function formatRupiahShort(value) {
+  if (value == null) return '-';
+  const abs = Math.abs(value);
+  const sign = value < 0 ? '−' : '';
+  if (abs >= 1e6) return `${sign}Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(abs / 1e6)} jt`;
+  if (abs >= 1e3) return `${sign}Rp ${Math.round(abs / 1e3)} rb`;
+  return `${sign}Rp ${abs}`;
+}

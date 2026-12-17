@@ -35,6 +35,11 @@ export async function close(req, res) {
   res.json({ status: 'success', message, data: { shift } });
 }
 
+export async function preview(req, res) {
+  const result = await shiftService.previewClose(shiftId(req), req.body);
+  res.json({ status: 'success', message: 'Pratinjau dihitung, belum disimpan', data: { preview: result } });
+}
+
 export async function verify(req, res) {
   const shift = await shiftService.verifyShift(shiftId(req), req.user);
   res.json({ status: 'success', message: 'Serah terima shift diverifikasi', data: { shift } });

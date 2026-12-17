@@ -60,6 +60,7 @@ router.get('/shifts/current', h(shift.current));
 router.get('/shifts', validate(shiftSchemas.shiftListQuerySchema, 'query'), h(shift.list));
 router.post('/shifts/open', validate(shiftSchemas.openShiftSchema), h(shift.open));
 router.get('/shifts/:id', h(shift.detail));
+router.post('/shifts/:id/preview', validate(shiftSchemas.closeShiftSchema), h(shift.preview));
 router.post('/shifts/:id/close', validate(shiftSchemas.closeShiftSchema), h(shift.close));
 router.post('/shifts/:id/verify', h(shift.verify));
 

@@ -5,15 +5,15 @@ import { SHIFTS, STREAMLIT_URL } from '../utils/format.js';
 
 const CREW_STEPS = [
   { title: 'Buka shift', body: 'Pilih shift A, B, atau C. Stok awal terisi otomatis dari stok fisik shift sebelumnya, jadi tidak perlu menghitung ulang.' },
-  { title: 'Hitung & isi di akhir shift', body: 'Isi stok fisik semua bahan, stok masuk bila ada kiriman, porsi terjual dari rekap kasir, dan uang tunai yang dihitung.' },
-  { title: 'Tutup shift & cek hasil', body: 'Sistem langsung menghitung selisih. Jika merah, hitung ulang bahan itu. Crew shift berikutnya lalu memverifikasi serah terima.' },
+  { title: 'Tutup shift dalam 3 langkah', body: 'Di Beranda tekan "Mulai tutup shift". (1) Isi stok fisik semua bahan; pakai kotak cari atau kategori, dan "Belum diisi" untuk yang terlewat. (2) Tekan + untuk porsi terjual dari rekap kasir. (3) Isi uang, lalu periksa angka yang ditandai "Cek lagi" sebelum menutup.' },
+  { title: 'Cek hasil & serah terima', body: 'Setelah ditutup, sistem menampilkan selisih. Crew shift berikutnya memverifikasi serah terima dari Beranda.' },
 ];
 
 const KEPALA_STEPS = [
-  { title: 'Cek Riwayat Shift', body: 'Lihat shift yang punya selisih stok atau uang, buka detailnya, lalu verifikasi.', to: '/shift/riwayat' },
-  { title: 'Lihat Prediksi Stok', body: 'Model AI memperkirakan kebutuhan setiap bahan 1–3 hari ke depan dan berapa yang perlu dibeli.', to: '/prediksi' },
-  { title: 'Minta saran AI', body: 'Di halaman Prediksi, tulis catatan (mis. ada pesanan katering) lalu tekan “Buat saran”. Semua saran tersimpan di riwayat.', to: '/prediksi' },
-  { title: 'Pantau Dashboard', body: 'Ringkasan omset dan rekonsiliasi harian 14 hari terakhir.', to: '/dashboard' },
+  { title: 'Buka Beranda', body: 'Kartu di atas langsung menunjukkan shift yang perlu dicek dan bahan yang perlu dibeli. Tekan "Cek & verifikasi" pada shift yang bermasalah.', to: '/beranda' },
+  { title: 'Belanja dari Prediksi', body: 'Menu Prediksi berisi daftar belanja untuk besok atau 3 hari dari model AI, sudah dibulatkan per kemasan. Tekan "Kirim daftar ke WhatsApp" untuk dikirim ke yang belanja.', to: '/prediksi' },
+  { title: 'Minta saran AI', body: 'Di halaman Prediksi tekan “Buat saran baru”, tulis catatan bila ada (mis. pesanan katering), lalu “Buat saran”.', to: '/prediksi' },
+  { title: 'Fitur lain di menu Lainnya', body: 'Riwayat shift, input & rekonsiliasi harian, dashboard lengkap, dan master menu.', to: '/lainnya' },
 ];
 
 const FAQ = [
