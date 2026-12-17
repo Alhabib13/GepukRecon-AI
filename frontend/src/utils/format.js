@@ -48,3 +48,59 @@ export function todayISO() {
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+
+/** Angka bahan: maksimal 1 desimal, format Indonesia (18,5). */
+export const formatQty = (value) =>
+  value == null ? '-' : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(value);
+
+/** Selisih bahan bertanda: +2 / −4 */
+export const formatSignedQty = (value) => {
+  if (value == null) return '-';
+  if (value === 0) return '0';
+  return `${value > 0 ? '+' : '−'}${formatQty(Math.abs(value))}`;
+};
+
+/** ISO timestamp → '13:58' waktu lokal */
+export function formatTime(iso) {
+  if (!iso) return '-';
+  return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+}
+
+export const SHIFTS = [
+  { code: 'A', time: '06:00 – 13:59', label: 'pagi' },
+  { code: 'B', time: '14:00 – 21:59', label: 'siang–malam' },
+  { code: 'C', time: '22:00 – 05:59', label: 'dini hari' },
+];
+
+/**
+ * Shift dan tanggal operasional sesuai jam sekarang.
+ * Shift C yang dimulai jam 22:00 tetap masuk tanggal saat ia dimulai, jadi jam 00:00–05:59 = tanggal kemarin.
+ */
+export function suggestShift(now = new Date()) {
+  const h = now.getHours();
+  if (h >= 6 && h < 14) return { code: 'A', date: todayISO() };
+  if (h >= 14 && h < 22) return { code: 'B', date: todayISO() };
+  if (h >= 22) return { code: 'C', date: todayISO() };
+  const y = new Date(now);
+  y.setDate(y.getDate() - 1);
+  const iso = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+  return { code: 'C', date: iso };
+}
+
+export const ADJUSTMENT_REASONS = [
+  { value: 'rusak', label: 'Rusak / basi' },
+  { value: 'tumpah', label: 'Tumpah / jatuh' },
+  { value: 'dikonsumsi_crew', label: 'Dimakan crew' },
+  { value: 'retur', label: 'Retur ke pemasok' },
+  { value: 'lainnya', label: 'Lainnya' },
+];
+
+/** Tautan dashboard analisis data (Streamlit) milik tim Data Science. */
+export const STREAMLIT_URL =
+  import.meta.env.VITE_STREAMLIT_URL || 'https://gepukrecon-ai-8ueuqwcc7jbtjvf4rccbkg.streamlit.app/';
+
+/** ISO timestamp → 'Kam, 17 Des 13:58' waktu lokal */
+export function formatDateTime(iso) {
+  if (!iso) return '-';
+  return new Date(iso).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}

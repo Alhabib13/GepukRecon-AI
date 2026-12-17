@@ -165,7 +165,7 @@ export async function forecastIngredients(horizon, { today = todayISO() } = {}) 
 
   const startDate = addDays(lastDataDate, 1);
   if (startDate < today) {
-    notes.push(`Data terakhir tanggal ${lastDataDate}, jadi prediksi dimulai ${startDate}. Isi input harian atau tutup shift agar prediksi mulai dari hari ini.`);
+    notes.push(`Data terakhir tanggal ${lastDataDate}, jadi prediksi dimulai ${startDate}. Tutup shift (atau isi input harian) setiap hari agar prediksi mulai dari hari ini; data hari ini baru dipakai mulai besok.`);
   }
   if (!current.source) notes.push('Stok saat ini belum diketahui (belum ada shift), jadi jumlah yang perlu dibeli belum bisa dihitung.');
 

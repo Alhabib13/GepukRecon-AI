@@ -93,3 +93,26 @@ export function FieldError({ message }) {
   if (!message) return null;
   return <p className="mt-1 text-xs text-red-600">{message}</p>;
 }
+
+/** Status shift: OPEN / CLOSED / VERIFIED */
+export function ShiftStatusBadge({ status }) {
+  const map = {
+    OPEN: ['Berjalan', 'bg-blue-100 text-blue-700'],
+    CLOSED: ['Menunggu verifikasi', 'bg-amber-100 text-amber-800'],
+    VERIFIED: ['Terverifikasi', 'bg-green-100 text-green-700'],
+  };
+  const [label, cls] = map[status] || [status, 'bg-slate-100 text-slate-600'];
+  return <span className={`inline-flex w-fit whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{label}</span>;
+}
+
+/** Pil hasil: sesuai (hijau), kurang (merah), lebih (kuning). */
+export function DiffPill({ status, difference, children }) {
+  let cls = 'bg-green-100 text-green-700';
+  let label = 'Sesuai';
+  if (status === 'DISCREPANCY') {
+    const less = difference < 0;
+    cls = less ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800';
+    label = less ? 'Kurang' : 'Lebih';
+  }
+  return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{children ?? label}</span>;
+}

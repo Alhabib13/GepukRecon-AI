@@ -79,4 +79,25 @@ export const dashboardApi = {
   summary: (days = 14) => api.get('/dashboard/summary', { params: { days } }).then((r) => r.data.data),
 };
 
+export const ingredientApi = {
+  list: () => api.get('/ingredients').then((r) => r.data.data.items),
+};
+
+export const shiftApi = {
+  current: () => api.get('/shifts/current').then((r) => r.data.data.shift),
+  list: (params) => api.get('/shifts', { params }).then((r) => r.data.data.items),
+  detail: (id) => api.get(`/shifts/${id}`).then((r) => r.data.data.shift),
+  open: (payload) => api.post('/shifts/open', payload).then((r) => r.data),
+  close: (id, payload) => api.post(`/shifts/${id}/close`, payload).then((r) => r.data),
+  verify: (id) => api.post(`/shifts/${id}/verify`).then((r) => r.data),
+};
+
+export const aiApi = {
+  status: () => api.get('/ai/status').then((r) => r.data.data),
+  ingredientForecast: (days = 3) => api.get('/ai/ingredient-forecast', { params: { days } }).then((r) => r.data.data),
+  // Gemini bisa butuh lebih dari 15 detik
+  createInsight: (payload) => api.post('/ai/insights', payload, { timeout: 45000 }).then((r) => r.data),
+  insights: (limit = 5) => api.get('/ai/insights', { params: { limit } }).then((r) => r.data.data.items),
+};
+
 export default api;

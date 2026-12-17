@@ -129,7 +129,7 @@ GepukRecon-AI/
 │   │   ├── assets/           # Ikon & style tambahan
 │   │   ├── components/       # Komponen UI (Layout, Card, Badge, ProtectedRoute)
 │   │   ├── context/          # AuthContext (sesi login)
-│   │   ├── pages/            # Login, Dashboard, Input Harian, Rekonsiliasi, Prediksi, Master Menu
+│   │   ├── pages/            # Login, Dashboard, Shift (buka/tutup/hasil/riwayat), Input Harian, Rekonsiliasi, Prediksi (per bahan + saran AI), Master Menu, Cara Pakai
 │   │   ├── services/         # API Client (Axios)
 │   │   ├── utils/            # Format Rupiah & tanggal
 │   │   ├── App.jsx           # Routing & Layout utama

@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { STREAMLIT_URL } from '../utils/format.js';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', roles: ['kepala_toko'] },
+  { to: '/shift', label: 'Shift', end: true },
+  { to: '/shift/riwayat', label: 'Riwayat Shift' },
   { to: '/input', label: 'Input Harian' },
-  { to: '/rekonsiliasi', label: 'Rekonsiliasi' },
+  { to: '/rekonsiliasi', label: 'Rekonsiliasi Harian' },
   { to: '/prediksi', label: 'Prediksi Stok' },
   { to: '/menu', label: 'Master Menu', roles: ['kepala_toko'] },
+  { to: '/cara-pakai', label: 'Cara Pakai' },
+  { href: STREAMLIT_URL, label: 'Analisis Data ↗︎', roles: ['kepala_toko'] },
 ];
 
 const ROLE_LABEL = { kepala_toko: 'Kepala Toko', crew: 'Crew Toko' };
@@ -64,9 +69,7 @@ export default function Layout() {
         {open && (
           <nav className="border-t border-slate-200 px-4 py-2 md:hidden">
             {items.map((item) => (
-              <NavLink key={item.to} to={item.to} className={linkClass} onClick={() => setOpen(false)}>
-                {item.label}
-              </NavLink>
+              <NavItem key={item.to || item.href} item={item} className={linkClass} onClick={() => setOpen(false)} />
             ))}
             <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
               <span className="text-sm text-slate-600">{user.name}</span>
@@ -82,9 +85,7 @@ export default function Layout() {
         <aside className="hidden w-48 shrink-0 md:block">
           <nav className="sticky top-20 space-y-1">
             {items.map((item) => (
-              <NavLink key={item.to} to={item.to} className={linkClass}>
-                {item.label}
-              </NavLink>
+              <NavItem key={item.to || item.href} item={item} className={linkClass} />
             ))}
           </nav>
         </aside>
@@ -93,5 +94,20 @@ export default function Layout() {
         </main>
       </div>
     </div>
+  );
+}
+
+function NavItem({ item, className, onClick }) {
+  if (item.href) {
+    return (
+      <a href={item.href} target="_blank" rel="noreferrer" className={className({ isActive: false })} onClick={onClick}>
+        {item.label}
+      </a>
+    );
+  }
+  return (
+    <NavLink to={item.to} end={item.end} className={className} onClick={onClick}>
+      {item.label}
+    </NavLink>
   );
 }
