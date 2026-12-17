@@ -137,8 +137,9 @@ def _build_features_from_history(history_df: pd.DataFrame) -> pd.DataFrame:
                 "harga_per_satuan_stok": float(last.get("harga_per_satuan_stok", 3000.0)),
                 "day_of_week": dow,
                 "day_of_month": dom,
-                "is_weekend": 1 if dow >= 5 else 0,
-                "is_payday": 1 if (dom >= 25 or dom <= 2) else 0,
+                # Harus sama dengan 02_feature_engineering.py: akhir pekan = Jumat–Minggu, gajian = tgl 25–5
+                "is_weekend": 1 if dow >= 4 else 0,
+                "is_payday": 1 if (dom >= 25 or dom <= 5) else 0,
                 "is_libur": int(last.get("is_libur", 0)),
                 "dow_sin": float(np.sin(2 * np.pi * dow / 7.0)),
                 "dow_cos": float(np.cos(2 * np.pi * dow / 7.0)),

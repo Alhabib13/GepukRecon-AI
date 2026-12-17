@@ -33,7 +33,8 @@ def _build_structured_prompt(predictions: list[dict[str, Any]], catatan_toko: st
                 "kode": item["kode_bahan"],
                 "bahan": item["nama_bahan"],
                 "satuan": item["satuan_stok"],
-                "stok_terakhir": item["stok_terakhir"],
+                # nilai ini adalah PEMAKAIAN hari terakhir, bukan sisa stok di gudang
+                "pemakaian_hari_terakhir": item["stok_terakhir"],
                 "prediksi_harian": [
                     {
                         "tanggal": d["tanggal_prediksi"],

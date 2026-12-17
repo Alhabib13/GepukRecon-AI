@@ -140,10 +140,19 @@ def post_predict_from_history(payload: PredictFromHistoryRequest) -> PredictStoc
 def post_generate_insight(payload: GenerateInsightRequest) -> GenerateInsightResponse:
     """Hasilkan prediksi stok sekaligus ringkasan rekomendasi operasional via Gemini API (dengan fallback aman)."""
     bundle = load_model_bundle()
-    predictions = predict_from_latest_snapshot(
-        kode_bahan_filter=payload.kode_bahan,
-        horizon=payload.horizon,
-    )
+    if payload.records:
+        predictions = predict_from_history(
+            records=[r.model_dump() for r in payload.records],
+            horizon=payload.horizon,
+        )
+        if payload.kode_bahan:
+            wanted = {k.strip().upper() for k in payload.kode_bahan}
+            predictions = [p for p in predictions if p["kode_bahan"].upper() in wanted]
+    else:
+        predictions = predict_from_latest_snapshot(
+            kode_bahan_filter=payload.kode_bahan,
+            horizon=payload.horizon,
+        )
     if payload.kode_bahan and not predictions:
         raise HTTPException(
             status_code=404,

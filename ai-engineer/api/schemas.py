@@ -65,6 +65,13 @@ class GenerateInsightRequest(BaseModel):
         examples=["Besok ada pesanan katering 30 paket ayam gepuk"],
         description="Opsional: catatan operasional Kepala Toko",
     )
+    records: list[HistoryRecordInput] | None = Field(
+        default=None,
+        description=(
+            "Opsional: data historis harian dari back-end (format sama dengan predict-from-history). "
+            "Jika diisi, prediksi dihitung dari data ini; jika kosong, dari snapshot fitur terbaru."
+        ),
+    )
 
 
 class InsightPayload(BaseModel):
