@@ -1,12 +1,19 @@
 import { withTransaction } from '../config/db.js';
 import { todayISO } from '../utils/date.js';
 import * as stockModel from '../models/stock.model.js';
+import { refreshIfReconciled } from '../services/reconciliation.service.js';
 
 export async function saveStockOut(req, res) {
   const { date, items } = req.body;
-  await withTransaction((client) => stockModel.replaceForDate(client, date, items, req.user.id));
+  const reconciliation = await withTransaction(async (client) => {
+    await stockModel.replaceForDate(client, date, items, req.user.id);
+    return refreshIfReconciled(client, date, req.user.id);
+  });
   const saved = await stockModel.findByDate(date);
-  res.status(201).json({ status: 'success', message: 'Data stok keluar berhasil disimpan', data: { date, items: saved } });
+  const message = reconciliation
+    ? 'Data stok keluar disimpan dan rekonsiliasi tanggal ini dihitung ulang'
+    : 'Data stok keluar berhasil disimpan';
+  res.status(201).json({ status: 'success', message, data: { date, items: saved, reconciliation } });
 }
 
 export async function getStockOut(req, res) {

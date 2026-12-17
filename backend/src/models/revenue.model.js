@@ -2,8 +2,8 @@ import { query } from '../config/db.js';
 
 const COLUMNS = 'id, date, amount, note, updated_at AS "updatedAt"';
 
-export async function upsert({ date, amount, note }, userId) {
-  const { rows } = await query(
+export async function upsert({ date, amount, note }, userId, db = { query }) {
+  const { rows } = await db.query(
     `INSERT INTO daily_revenues (date, amount, note, created_by)
      VALUES ($1, $2, $3, $4)
      ON CONFLICT (date)

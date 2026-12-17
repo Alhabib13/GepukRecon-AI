@@ -40,3 +40,20 @@ export async function reconcile(date, userId) {
     return reconModel.findByDate(date, client);
   });
 }
+
+/**
+ * Bila tanggal ini sudah pernah direkonsiliasi, hitung ulang dengan data terbaru.
+ * Dipanggil setiap kali stok keluar atau omset tanggal tsb. disimpan, agar hasil
+ * rekonsiliasi tidak basi (status/selisih lama masih tampil padahal data sudah diubah).
+ * Mengembalikan rekonsiliasi baru, atau null bila belum pernah direkonsiliasi.
+ */
+export async function refreshIfReconciled(client, date, userId) {
+  const existing = await reconModel.findByDate(date, client);
+  if (!existing) return null;
+  const stockItems = await stockModel.findByDate(date, client);
+  const revenue = await revenueModel.findByDate(date, client);
+  if (stockItems.length === 0 || !revenue) return null;
+  const result = calculateReconciliation(stockItems, revenue.amount);
+  await reconModel.upsert(client, { date, userId, ...result });
+  return reconModel.findByDate(date, client);
+}

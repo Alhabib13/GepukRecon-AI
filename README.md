@@ -162,9 +162,10 @@ Koleksi Postman telah disediakan di dalam folder `postman/` untuk mempermudah ti
    * `POST /api/v1/auth/login` — Autentikasi Crew & Kepala Toko
    * `GET  /api/v1/menus` — Mendapatkan daftar master menu & bahan
    * `POST /api/v1/stocks/out` — Mencatat stok barang keluar harian
-   * `POST /api/v1/revenues/daily` — Mencatat total omset harian kasir
+   * `POST /api/v1/revenues/daily` — Mencatat total omset harian kasir (bila tanggal itu sudah direkonsiliasi, hasilnya otomatis dihitung ulang; begitu juga `stocks/out`)
    * `POST /api/v1/reconcile` — Memicu rekonsiliasi otomatis (stok vs omset)
    * `GET  /api/v1/reconcile/history` — Riwayat rekonsiliasi penutupan toko
+   * `POST /api/v1/shifts/open`, `POST /api/v1/shifts/:id/preview`, `POST /api/v1/shifts/:id/close`, `POST /api/v1/shifts/:id/verify` — Alur shift (pratinjau = cek selisih tanpa menyimpan). Detail: [`docs/kontrak-api-shift.md`](docs/kontrak-api-shift.md)
    * `GET  /api/v1/ai/ingredient-forecast?days=3` — Prediksi kebutuhan **bahan** 1–3 hari ke depan dari model AI + jumlah yang perlu dibeli
    * `POST /api/v1/ai/insights` — Saran harian Gen AI (Gemini) untuk Kepala Toko, tersimpan di riwayat
    * `GET  /api/v1/ai/predict-stock` — Prediksi porsi per **menu** (baseline Moving Average)
@@ -241,7 +242,7 @@ pip install -r ai-engineer/requirements.txt
 uvicorn api.main:app --app-dir ai-engineer --port 8000
 ```
 
-Lalu isi `AI_SERVICE_URL=http://localhost:8000` di `backend/.env` dan jalankan `npm run db:migrate && npm run db:seed:shift` (menambah kode bahan AI & tabel riwayat saran). Tanpa AI service, aplikasi tetap jalan dengan **baseline Moving Average** dan ringkasan otomatis. Detail data dan format: [`docs/kontrak-ai-service.md`](docs/kontrak-ai-service.md).
+Lalu isi `AI_SERVICE_URL=http://localhost:8000` di `backend/.env` (opsional `APP_TIMEZONE`, default `Asia/Jakarta`: "hari ini" dihitung dalam WIB walau server memakai UTC) dan jalankan `npm run db:migrate && npm run db:seed:shift` (menambah kode bahan AI & tabel riwayat saran). Tanpa AI service, aplikasi tetap jalan dengan **baseline Moving Average** dan ringkasan otomatis. Detail data dan format: [`docs/kontrak-ai-service.md`](docs/kontrak-ai-service.md).
 
 ---
 
