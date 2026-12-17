@@ -39,7 +39,7 @@ export default function LoginPage() {
         <div className="mb-6 text-center">
           <img src="/logo.svg" alt="" className="mx-auto h-12 w-12" />
           <h1 className="mt-3 text-xl font-bold text-slate-900">GepukRecon</h1>
-          <p className="text-sm text-slate-500">Rekonsiliasi & Prediksi Stok — Ayam Gepuk Bandar</p>
+          <p className="text-sm text-slate-500">Rekonsiliasi & Prediksi Stok · Ayam Gepuk Bandar</p>
         </div>
 
         <form onSubmit={handleSubmit} className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
