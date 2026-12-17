@@ -732,6 +732,188 @@
               ]
             }
           }
+        },
+        {
+          "name": "Status AI Service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 (tidak pernah 500)\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ada flag configured & online\", () => { const d = pm.response.json().data; pm.expect(d).to.have.property(\"configured\"); pm.expect(d).to.have.property(\"online\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ai/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Prediksi Kebutuhan Bahan 3 Hari",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Metode prediksi tercantum\", () => pm.expect([\"ai-service\", \"moving-average-baseline\", \"none\"]).to.include(d.method));",
+                  "pm.test(\"Setiap bahan punya kode AI & prediksi\", () => d.items.forEach((i) => { pm.expect(i.aiCode).to.match(/^B\\d{2}$/); pm.expect(i.predictions.length).to.be.at.most(3); }));",
+                  "pm.test(\"Data mentah untuk model tidak ikut dikirim\", () => pm.expect(d).to.not.have.property(\"records\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ai/ingredient-forecast?days=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "ingredient-forecast"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Prediksi Bahan - Rentang Tidak Valid (validasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Pesan validasi\", () => pm.expect(pm.response.json().errors.days).to.eql(\"Maksimal 3 hari\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ai/ingredient-forecast?days=9",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "ingredient-forecast"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "9"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buat Saran Gen AI (Kepala Toko)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const i = pm.response.json().data.insight;",
+                  "pm.test(\"Saran tersimpan dengan teks\", () => { pm.expect(i.id).to.be.a(\"number\"); pm.expect(i.insight).to.be.a(\"string\").and.not.empty; });",
+                  "pm.test(\"Status success atau fallback beserta alasan\", () => { pm.expect([\"success\", \"fallback\"]).to.include(i.status); if (i.status === \"fallback\") pm.expect(i.warning).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"days\": 3,\n  \"note\": \"Besok ada pesanan katering 30 paket\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ai/insights",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "insights"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Riwayat Saran Gen AI (Kepala Toko)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Daftar berupa array\", () => pm.expect(pm.response.json().data.items).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ai/insights?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "insights"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
         }
       ]
     },

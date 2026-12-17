@@ -165,13 +165,17 @@ Koleksi Postman telah disediakan di dalam folder `postman/` untuk mempermudah ti
    * `POST /api/v1/revenues/daily` — Mencatat total omset harian kasir
    * `POST /api/v1/reconcile` — Memicu rekonsiliasi otomatis (stok vs omset)
    * `GET  /api/v1/reconcile/history` — Riwayat rekonsiliasi penutupan toko
-   * `GET  /api/v1/ai/predict-stock` — Mengambil hasil rekomendasi stok 2–3 hari ke depan
+   * `GET  /api/v1/ai/ingredient-forecast?days=3` — Prediksi kebutuhan **bahan** 1–3 hari ke depan dari model AI + jumlah yang perlu dibeli
+   * `POST /api/v1/ai/insights` — Saran harian Gen AI (Gemini) untuk Kepala Toko, tersimpan di riwayat
+   * `GET  /api/v1/ai/predict-stock` — Prediksi porsi per **menu** (baseline Moving Average)
 3. **Endpoint pendukung**:
    * `GET  /api/v1/auth/me` — Profil user yang sedang login
    * `POST/PUT/DELETE /api/v1/menus` — Kelola master menu & harga *(Kepala Toko)*
    * `GET  /api/v1/stocks/out?date=` & `GET /api/v1/revenues/daily?date=` — Lihat data input per tanggal
    * `GET  /api/v1/reconcile/:date` — Detail rekonsiliasi satu tanggal
    * `GET  /api/v1/dashboard/summary?days=14` — Ringkasan dashboard *(Kepala Toko)*
+   * `GET  /api/v1/ai/status` — Status AI service & metrik model (MAE/RMSE)
+   * `GET  /api/v1/ai/insights?limit=10` — Riwayat saran Gen AI *(Kepala Toko)*
 
 > Jalankan request **Auth → Login Kepala Toko** terlebih dahulu; token otomatis disimpan ke environment.
 
@@ -227,7 +231,17 @@ npm run dev
 *Frontend default berjalan pada: `http://localhost:5173`*
 
 ### 4. Modul AI (opsional)
-Selama AI service belum tersedia, endpoint prediksi memakai **baseline Moving Average**. Untuk menghubungkan model AI, isi `ML_SERVICE_URL` di `backend/.env` dan ikuti kontrak di [`docs/kontrak-ai-service.md`](docs/kontrak-ai-service.md).
+Backend memanggil AI service milik tim AI Engineering (`ai-engineer/`, FastAPI) untuk prediksi kebutuhan bahan dan saran Gen AI. Frontend tidak memanggil AI service langsung.
+
+```bash
+# dari folder root repo
+python -m venv .venv
+.venv\Scripts\activate            # Windows (Linux/macOS: source .venv/bin/activate)
+pip install -r ai-engineer/requirements.txt
+uvicorn api.main:app --app-dir ai-engineer --port 8000
+```
+
+Lalu isi `AI_SERVICE_URL=http://localhost:8000` di `backend/.env` dan jalankan `npm run db:migrate && npm run db:seed:shift` (menambah kode bahan AI & tabel riwayat saran). Tanpa AI service, aplikasi tetap jalan dengan **baseline Moving Average** dan ringkasan otomatis. Detail data dan format: [`docs/kontrak-ai-service.md`](docs/kontrak-ai-service.md).
 
 ---
 

@@ -67,3 +67,22 @@ export const forecastQuerySchema = z.object({
 export const summaryQuerySchema = z.object({
   days: z.coerce.number().int().min(1).max(90).default(14),
 });
+
+// ---- AI service (prediksi bahan & saran Gen AI) ----
+const aiDays = z.coerce
+  .number({ invalid_type_error: 'Rentang hari harus berupa angka' })
+  .int('Rentang hari harus bilangan bulat')
+  .min(1, 'Minimal 1 hari')
+  .max(3, 'Maksimal 3 hari')
+  .default(3);
+
+export const ingredientForecastQuerySchema = z.object({ days: aiDays });
+
+export const insightSchema = z.object({
+  days: aiDays,
+  note: z.string().trim().max(300, 'Catatan maksimal 300 karakter').optional(),
+});
+
+export const insightListQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+});

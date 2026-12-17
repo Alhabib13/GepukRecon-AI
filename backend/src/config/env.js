@@ -23,5 +23,11 @@ export const env = {
     expiresIn: process.env.JWT_EXPIRES_IN || '12h',
   },
   reconTolerance: Number(process.env.RECON_TOLERANCE ?? 1000),
-  mlServiceUrl: process.env.ML_SERVICE_URL || '',
+  ai: {
+    // AI service tim AI Engineering (folder ai-engineer/, FastAPI). Kosong → backend memakai baseline Moving Average.
+    serviceUrl: (process.env.AI_SERVICE_URL || '').replace(/\/+$/, ''),
+    forecastTimeoutMs: Number(process.env.AI_FORECAST_TIMEOUT_MS) || 8000,
+    // Gemini bisa lambat; AI service sendiri memberi batas 15 detik sebelum memakai ringkasan cadangan.
+    insightTimeoutMs: Number(process.env.AI_INSIGHT_TIMEOUT_MS) || 25000,
+  },
 };

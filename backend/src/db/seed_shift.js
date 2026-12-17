@@ -10,31 +10,33 @@
  */
 import { pool, withTransaction } from '../config/db.js';
 
-// [kode, nama, satuan, toleransi %, toleransi minimum (satuan), harga per satuan]
+// [kode, nama, satuan, toleransi %, toleransi minimum (satuan), harga per satuan, kode bahan di model AI, kemasan beli]
+// Kode AI (B01–B24) dan kemasan beli mengikuti dataset_gepuk/master_bahan.xlsx dari tim Data Science.
+// Model AI memisah paha atas (B02) dan paha bawah (B03); di sini keduanya digabung sebagai 'Ayam paha' → B02.
 const INGREDIENTS = [
-  ['ayam_dada', 'Ayam dada', 'potong', 2, 1, 3500],
-  ['ayam_paha', 'Ayam paha', 'potong', 2, 1, 3100],
-  ['sayap', 'Sayap', 'potong', 2, 1, 2800],
-  ['ati_ampela', 'Ati ampela', 'potong', 3, 1, 800],
-  ['ceker', 'Ceker', 'potong', 3, 1, 400],
-  ['kulit', 'Kulit', 'potong', 3, 1, 600],
-  ['brutu', 'Brutu', 'potong', 3, 1, 700],
-  ['kepala', 'Kepala ayam', 'potong', 3, 1, 600],
-  ['usus', 'Usus', 'potong', 3, 1, 700],
-  ['udang', 'Udang', 'ekor', 3, 1, 2000],
-  ['telur', 'Telur ayam', 'butir', 2, 1, 2200],
-  ['telur_puyuh', 'Telur puyuh tusuk', 'tusuk', 3, 1, 2800],
-  ['nila', 'Ikan nila', 'ekor', 3, 1, 6000],
-  ['gurami', 'Ikan gurami', 'ekor', 3, 1, 7000],
-  ['lele', 'Ikan lele', 'ekor', 3, 1, 3000],
-  ['bandeng', 'Ikan bandeng', 'ekor', 3, 1, 4500],
-  ['ikan_asin', 'Ikan asin', 'potong', 3, 1, 700],
-  ['tahu', 'Tahu', 'potong', 4, 1, 900],
-  ['tempe', 'Tempe', 'potong', 4, 1, 875],
-  ['terong', 'Terong', 'potong', 4, 1, 600],
-  ['beras', 'Beras', 'kg', 3, 0.5, 14000],
-  ['minyak', 'Minyak goreng', 'liter', 5, 0.5, 17000],
-  ['lalapan', 'Lalapan', 'porsi', 8, 1, 300],
+  ['ayam_dada', 'Ayam dada', 'potong', 2, 1, 3500, 'B01', 2],
+  ['ayam_paha', 'Ayam paha', 'potong', 2, 1, 3100, 'B02', 2],
+  ['sayap', 'Sayap', 'potong', 2, 1, 2800, 'B04', 2],
+  ['ati_ampela', 'Ati ampela', 'potong', 3, 1, 800, 'B05', 10],
+  ['ceker', 'Ceker', 'potong', 3, 1, 400, 'B06', 10],
+  ['kulit', 'Kulit', 'potong', 3, 1, 600, 'B07', 10],
+  ['brutu', 'Brutu', 'potong', 3, 1, 700, 'B08', 10],
+  ['kepala', 'Kepala ayam', 'potong', 3, 1, 600, 'B09', 10],
+  ['usus', 'Usus', 'potong', 3, 1, 700, 'B10', 10],
+  ['udang', 'Udang', 'ekor', 3, 1, 2000, 'B11', 10],
+  ['telur', 'Telur ayam', 'butir', 2, 1, 2200, 'B12', 30],
+  ['telur_puyuh', 'Telur puyuh tusuk', 'tusuk', 3, 1, 2800, 'B13', 10],
+  ['nila', 'Ikan nila', 'ekor', 3, 1, 6000, 'B14', 5],
+  ['gurami', 'Ikan gurami', 'ekor', 3, 1, 7000, 'B15', 3],
+  ['lele', 'Ikan lele', 'ekor', 3, 1, 3000, 'B16', 10],
+  ['bandeng', 'Ikan bandeng', 'ekor', 3, 1, 4500, 'B17', 5],
+  ['ikan_asin', 'Ikan asin', 'potong', 3, 1, 700, 'B18', 10],
+  ['tahu', 'Tahu', 'potong', 4, 1, 900, 'B19', 20],
+  ['tempe', 'Tempe', 'potong', 4, 1, 875, 'B20', 16],
+  ['terong', 'Terong', 'potong', 4, 1, 600, 'B21', 5],
+  ['beras', 'Beras', 'kg', 3, 0.5, 14000, 'B22', 10],
+  ['minyak', 'Minyak goreng', 'liter', 5, 0.5, 17000, 'B23', 5],
+  ['lalapan', 'Lalapan', 'porsi', 8, 1, 300, 'B24', 10],
 ];
 
 const O = 'owner';
@@ -92,17 +94,18 @@ const RECIPES = {
 async function seedShift() {
   const summary = await withTransaction(async (client) => {
     const ingredientId = {};
-    for (const [code, name, unit, tolPct, tolMin, cost] of INGREDIENTS) {
+    for (const [code, name, unit, tolPct, tolMin, cost, aiCode, lot] of INGREDIENTS) {
       const { rows } = await client.query(
-        `INSERT INTO ingredients (code, name, unit, tolerance_percent, tolerance_min_unit, unit_cost)
-         VALUES ($1, $2, $3, $4, $5, $6)
+        `INSERT INTO ingredients (code, name, unit, tolerance_percent, tolerance_min_unit, unit_cost, ai_code, purchase_lot)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          ON CONFLICT (code) DO UPDATE SET
            name = EXCLUDED.name, unit = EXCLUDED.unit,
            tolerance_percent = EXCLUDED.tolerance_percent,
            tolerance_min_unit = EXCLUDED.tolerance_min_unit,
-           unit_cost = EXCLUDED.unit_cost, updated_at = NOW()
+           unit_cost = EXCLUDED.unit_cost, ai_code = EXCLUDED.ai_code,
+           purchase_lot = EXCLUDED.purchase_lot, updated_at = NOW()
          RETURNING id`,
-        [code, name, unit, tolPct, tolMin, cost],
+        [code, name, unit, tolPct, tolMin, cost, aiCode, lot],
       );
       ingredientId[code] = rows[0].id;
     }

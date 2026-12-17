@@ -10,6 +10,7 @@ import * as revenue from '../controllers/revenue.controller.js';
 import * as recon from '../controllers/reconciliation.controller.js';
 import * as forecast from '../controllers/forecast.controller.js';
 import * as dashboard from '../controllers/dashboard.controller.js';
+import * as ai from '../controllers/ai.controller.js';
 import * as ingredient from '../controllers/ingredient.controller.js';
 import * as shift from '../controllers/shift.controller.js';
 import * as shiftSchemas from '../validators/shiftSchemas.js';
@@ -45,6 +46,12 @@ router.get('/reconcile/:date', h(recon.detail));
 
 // AI prediksi stok & dashboard
 router.get('/ai/predict-stock', validate(s.forecastQuerySchema, 'query'), h(forecast.predictStock));
+
+// Integrasi AI service (model prediksi per bahan & saran Gen AI)
+router.get('/ai/status', h(ai.status));
+router.get('/ai/ingredient-forecast', validate(s.ingredientForecastQuerySchema, 'query'), h(ai.ingredientForecast));
+router.post('/ai/insights', authorize(KEPALA), validate(s.insightSchema), h(ai.createInsight));
+router.get('/ai/insights', authorize(KEPALA), validate(s.insightListQuerySchema, 'query'), h(ai.listInsights));
 router.get('/dashboard/summary', authorize(KEPALA), validate(s.summaryQuerySchema, 'query'), h(dashboard.summary));
 
 // Bahan & rekonsiliasi per shift
