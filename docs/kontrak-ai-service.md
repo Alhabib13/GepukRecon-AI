@@ -128,7 +128,7 @@ Semua butuh login (`Authorization: Bearer <token>`).
       "horizonDays": 3,
       "storeNote": "Besok ada pesanan katering 30 paket",
       "provider": "google-gemini",
-      "model": "gemini-2.0-flash",
+      "model": "gemini-flash-lite-latest",
       "status": "success",
       "warning": null,
       "insight": "- Siapkan ayam paha 80 potong ...",

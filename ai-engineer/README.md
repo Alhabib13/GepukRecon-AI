@@ -61,14 +61,14 @@ Model ini disimpan ke `models/best_model.joblib` dan dipakai di FastAPI karena:
 
 ## 4. Fitur Generatif AI (`src/genai_insight.py`)
 
-Endpoint `POST /api/v1/ai/generate-insight` memakai Google Gemini API (`gemini-2.0-flash`) untuk merangkum angka prediksi stok menjadi saran harian berbahasa Indonesia. Prompt-nya dibatasi supaya hanya memakai angka dari output model ML dan tidak mengarang angka baru.
+Endpoint `POST /api/v1/ai/generate-insight` memakai Google Gemini API (`gemini-flash-lite-latest`, bisa diganti lewat `GEMINI_MODEL`) untuk merangkum angka prediksi stok menjadi saran harian berbahasa Indonesia. Prompt-nya dibatasi supaya hanya memakai angka dari output model ML dan tidak mengarang angka baru.
 
 Kalau `GEMINI_API_KEY` belum diisi, koneksi timeout, atau kuota gratis habis (HTTP 429), layanan akan otomatis beralih ke ringkasan cadangan berbasis aturan beserta pesan peringatan tanpa mengembalikan HTTP Error 500.
 
 ## 5. Sumber Dataset, API, dan Library
 
 * Dataset: data sintetis operasional UMKM Ayam Gepuk Bandar dari tim Data Science A26-CS192 (`dataset_gepuk/` dan `data/processed/`).
-* API Generatif AI: Google Gemini API (`https://generativelanguage.googleapis.com`, model `gemini-2.0-flash`).
+* API Generatif AI: Google Gemini API (`https://generativelanguage.googleapis.com`, model `gemini-flash-lite-latest`).
 * Library Python:
   * `pandas`, `numpy`: pengolahan tabel dan hitungan numerik
   * `scikit-learn`: preprocessing (`ColumnTransformer`, `Pipeline`), model (`HistGradientBoostingRegressor`, `RandomForestRegressor`, `Ridge`), dan metrik MAE/RMSE

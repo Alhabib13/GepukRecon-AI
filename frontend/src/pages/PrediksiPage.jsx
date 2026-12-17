@@ -257,7 +257,7 @@ function InsightCard({ days }) {
         <Spinner label="AI sedang menyusun saran..." />
       ) : latest ? (
         <div>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-slate-800">{latest.insight}</p>
+          <p className="whitespace-pre-line text-sm leading-relaxed text-slate-800"><InsightText text={latest.insight} /></p>
           <p className="mt-2 text-xs text-slate-500">
             Dibuat {formatDateTime(latest.createdAt)} untuk {latest.horizonDays} hari
             {latest.storeNote && ` · catatan: "${latest.storeNote}"`}
@@ -301,7 +301,7 @@ function InsightCard({ days }) {
                     <span>{formatDateTime(h.createdAt)}{h.createdByName && ` · ${h.createdByName}`}</span>
                     <InsightSource insight={h} />
                   </div>
-                  <p className="whitespace-pre-line text-sm text-slate-700">{h.insight}</p>
+                  <p className="whitespace-pre-line text-sm text-slate-700"><InsightText text={h.insight} /></p>
                 </li>
               ))}
             </ul>
@@ -318,5 +318,12 @@ function InsightSource({ insight }) {
     <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${ai ? 'bg-purple-100 text-purple-700' : 'bg-slate-200 text-slate-600'}`}>
       {ai ? 'dibuat AI (Gemini)' : 'ringkasan otomatis'}
     </span>
+  );
+}
+
+/** Teks saran Gemini: **tebal** ditampilkan tebal (tanpa merender HTML apa pun dari AI). */
+function InsightText({ text }) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
   );
 }

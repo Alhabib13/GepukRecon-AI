@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest")
 GEMINI_TIMEOUT_SECONDS = int(os.getenv("GEMINI_TIMEOUT_SECONDS", "15"))
 
 
@@ -109,7 +109,8 @@ def generate_stock_insight(
     )
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 400},
+        # Model Gemini baru menghitung token "berpikir" ke dalam batas ini; 400 membuat jawaban terpotong.
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048},
     }
     req = urllib.request.Request(
         url,
@@ -121,7 +122,16 @@ def generate_stock_insight(
     try:
         with urllib.request.urlopen(req, timeout=GEMINI_TIMEOUT_SECONDS) as resp:
             body = json.loads(resp.read().decode("utf-8"))
-        text = body["candidates"][0]["content"]["parts"][0]["text"].strip()
+        candidate = body["candidates"][0]
+        # Gabungkan semua bagian teks jawaban (lewati bagian "thought" bila ada)
+        text = "".join(
+            part.get("text", "") for part in candidate["content"]["parts"] if not part.get("thought")
+        ).strip()
+        if not text or candidate.get("finishReason") == "MAX_TOKENS":
+            return _fallback_summary(
+                predictions,
+                "Jawaban Gemini kosong atau terpotong, menampilkan ringkasan cadangan.",
+            )
         return {
             "provider": "google-gemini",
             "model": GEMINI_MODEL,
