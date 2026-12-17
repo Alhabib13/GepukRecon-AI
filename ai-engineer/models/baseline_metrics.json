@@ -1,0 +1,32 @@
+{
+  "Moving Average (3 Hari)": {
+    "mae_avg": 8.5156,
+    "rmse_avg": 15.0277,
+    "mae_t1": 8.3468,
+    "mae_t2": 8.5768,
+    "mae_t3": 8.6234,
+    "rmse_t1": 14.5657,
+    "rmse_t2": 15.4789,
+    "rmse_t3": 15.0386
+  },
+  "Moving Average (7 Hari)": {
+    "mae_avg": 7.6795,
+    "rmse_avg": 13.2572,
+    "mae_t1": 7.2657,
+    "mae_t2": 7.7001,
+    "mae_t3": 8.0727,
+    "rmse_t1": 12.0499,
+    "rmse_t2": 13.474,
+    "rmse_t3": 14.2477
+  },
+  "Exponential Smoothing (alpha=0.3)": {
+    "mae_avg": 7.7785,
+    "rmse_avg": 13.5693,
+    "mae_t1": 7.5155,
+    "mae_t2": 7.7679,
+    "mae_t3": 8.052,
+    "rmse_t1": 12.7212,
+    "rmse_t2": 13.586,
+    "rmse_t3": 14.4006
+  }
+}
