@@ -42,6 +42,21 @@ def render(data):
             "overview"
         )
 
+        if not sales.empty:
+            start_date = pd.to_datetime(sales["tanggal"]).min().date()
+            end_date = pd.to_datetime(sales["tanggal"]).max().date()
+
+            if not stock.empty and "tanggal_operasional" in stock.columns:
+                stock_dates = pd.to_datetime(stock["tanggal_operasional"], errors="coerce").dt.date
+                stock = stock[(stock_dates >= start_date) & (stock_dates <= end_date)]
+
+            if not cash.empty and "tanggal_operasional" in cash.columns:
+                cash_dates = pd.to_datetime(cash["tanggal_operasional"], errors="coerce").dt.date
+                cash = cash[(cash_dates >= start_date) & (cash_dates <= end_date)]
+        else:
+            stock = stock.iloc[0:0]
+            cash = cash.iloc[0:0]
+
 
     # KPI
 
