@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { reconcileApi, getErrorMessage } from '../services/api.js';
-import { Alert, Card, EmptyState, PageHeader, Spinner, StatusBadge } from '../components/ui.jsx';
+import { Alert, Card, EmptyState, PageHeader, Pagination, Spinner, StatusBadge, usePaged } from '../components/ui.jsx';
 import { formatDate, formatDifference, formatNumber, formatRupiah, todayISO } from '../utils/format.js';
 
 export default function RekonsiliasiPage() {
@@ -11,6 +11,7 @@ export default function RekonsiliasiPage() {
   const [running, setRunning] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [expanded, setExpanded] = useState(null);
+  const paged = usePaged(items, 10);
 
   const loadHistory = useCallback(() => {
     setLoading(true);
@@ -105,7 +106,7 @@ export default function RekonsiliasiPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((r) => (
+                {paged.pageItems.map((r) => (
                   <Fragment key={r.id}>
                     <tr>
                       <td className="whitespace-nowrap">{formatDate(r.date)}</td>
@@ -148,6 +149,7 @@ export default function RekonsiliasiPage() {
                 ))}
               </tbody>
             </table>
+            <Pagination {...paged} unit="hari" />
           </div>
         )}
       </Card>

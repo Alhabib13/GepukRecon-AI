@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { forecastApi, getErrorMessage } from '../services/api.js';
-import { Alert, Card, EmptyState, Spinner } from './ui.jsx';
+import { Alert, CategoryTabs, Card, EmptyState, Spinner } from './ui.jsx';
 import { formatDate, formatNumber, formatShortDate, groupByCategory } from '../utils/format.js';
 
 const DAY_COLORS = ['#ea580c', '#64748b', '#0ea5e9', '#16a34a', '#a855f7', '#eab308', '#ef4444'];
@@ -18,6 +18,7 @@ export default function MenuForecast() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [category, setCategory] = useState('');
 
   const load = useCallback(() => {
     setLoading(true);
@@ -47,6 +48,9 @@ export default function MenuForecast() {
 
   // Grafik hanya menampilkan menu paling laris agar tetap terbaca
   const chartData = useMemo(() => [...rows].sort((a, b) => b.total - a.total).slice(0, TOP_N), [rows]);
+  // Tabel ditampilkan per kategori supaya tidak terlalu panjang
+  const groups = useMemo(() => groupByCategory(rows), [rows]);
+  const activeGroup = groups.find((g) => g.category === category) ?? groups[0];
 
   return (
     <div>
@@ -98,6 +102,7 @@ export default function MenuForecast() {
           </Card>
 
           <Card title="Tabel Rekomendasi">
+            <CategoryTabs categories={groups.map((g) => g.category)} value={activeGroup?.category} onChange={setCategory} />
             <div className="overflow-x-auto">
               <table className="table-base">
                 <thead>
@@ -109,16 +114,8 @@ export default function MenuForecast() {
                     <th className="text-right">Total</th>
                   </tr>
                 </thead>
-                {groupByCategory(rows).map((group) => (
+                {activeGroup && [activeGroup].map((group) => (
                   <tbody key={group.category}>
-                    <tr>
-                      <td
-                        colSpan={data.predictions.length + 2}
-                        className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-brand-700"
-                      >
-                        {group.category}
-                      </td>
-                    </tr>
                     {group.items.map((row) => (
                       <tr key={row.menuId}>
                         <td>{row.menu}</td>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getErrorMessage, shiftApi } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Alert, Card, EmptyState, PageHeader, ShiftStatusBadge, Spinner, StatCard } from '../components/ui.jsx';
+import { Alert, Card, EmptyState, PageHeader, Pagination, ShiftStatusBadge, Spinner, StatCard, usePaged } from '../components/ui.jsx';
 import { formatDate, todayISO } from '../utils/format.js';
 
 function daysAgo(n) {
@@ -19,6 +19,7 @@ export default function RiwayatShiftPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState(null);
+  const paged = usePaged(items, 10);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -105,7 +106,7 @@ export default function RiwayatShiftPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((s) => {
+                {paged.pageItems.map((s) => {
                   const diff = Number(s.stockDiscrepancies) || 0;
                   return (
                     <tr key={s.id} className={hasIssue(s) && s.status !== 'OPEN' ? 'bg-red-50/40' : ''}>
@@ -145,6 +146,7 @@ export default function RiwayatShiftPage() {
                 })}
               </tbody>
             </table>
+            <Pagination {...paged} unit="shift" />
           </div>
         )}
         <p className="mt-3 text-xs text-slate-500">

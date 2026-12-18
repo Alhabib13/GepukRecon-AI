@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { aiApi, getErrorMessage } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Alert, Card, EmptyState, PageHeader, Spinner } from '../components/ui.jsx';
+import { Alert, BackButton, Card, EmptyState, PageHeader, Pagination, Spinner, usePaged } from '../components/ui.jsx';
 import MenuForecast from '../components/MenuForecast.jsx';
 import { formatDate, formatDateTime, formatQty, formatShortDate } from '../utils/format.js';
 
@@ -30,7 +30,7 @@ export default function PrediksiPage() {
   if (view === 'menu') {
     return (
       <div>
-        <button type="button" className="mb-3 text-sm font-semibold text-brand-700" onClick={() => setView('belanja')}>‹ Kembali ke daftar belanja</button>
+        <BackButton label="Kembali ke daftar belanja" onClick={() => setView('belanja')} />
         <PageHeader title="Prediksi per menu" subtitle="Perkiraan porsi tiap menu dari riwayat penjualan." />
         <MenuForecast />
       </div>
@@ -271,6 +271,8 @@ function InsightCard({ days }) {
   }, []);
 
   const latest = history[0];
+  const older = useMemo(() => history.slice(1), [history]);
+  const olderPaged = usePaged(older, 3);
 
   const generate = async () => {
     setBusy(true);
@@ -350,7 +352,7 @@ function InsightCard({ days }) {
           </button>
           {showHistory && (
             <ul className="mt-2 space-y-3">
-              {history.slice(1).map((h) => (
+              {olderPaged.pageItems.map((h) => (
                 <li key={h.id} className="rounded-md bg-slate-50 p-3">
                   <div className="mb-1 flex items-center justify-between gap-2 text-xs text-slate-500">
                     <span>{formatDateTime(h.createdAt)}{h.createdByName && ` · ${h.createdByName}`}</span>
@@ -361,6 +363,7 @@ function InsightCard({ days }) {
               ))}
             </ul>
           )}
+          {showHistory && <Pagination {...olderPaged} unit="saran" />}
         </div>
       )}
     </Card>

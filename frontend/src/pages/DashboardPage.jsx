@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { dashboardApi, getErrorMessage } from '../services/api.js';
-import { Alert, Card, PageHeader, Spinner, StatCard, StatusBadge } from '../components/ui.jsx';
+import { Alert, Card, PageHeader, Pagination, Spinner, StatCard, StatusBadge, usePaged } from '../components/ui.jsx';
 import { formatDate, formatDifference, formatNumber, formatRupiah, formatShortDate } from '../utils/format.js';
 
 const compactRupiah = (v) => (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}jt` : `${Math.round(v / 1000)}rb`);
@@ -95,6 +95,7 @@ export default function DashboardPage() {
 
 function DiscrepancyList({ trend }) {
   const rows = trend.filter((t) => t.status === 'DISCREPANCY').reverse();
+  const paged = usePaged(rows, 7);
   if (rows.length === 0) return <p className="text-sm text-slate-500">Tidak ada selisih pada periode ini. 👍</p>;
   return (
     <div className="overflow-x-auto">
@@ -108,7 +109,7 @@ function DiscrepancyList({ trend }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
+          {paged.pageItems.map((r) => (
             <tr key={r.date}>
               <td className="whitespace-nowrap">{formatDate(r.date)}</td>
               <td className="text-right">{formatRupiah(r.expected)}</td>
@@ -118,6 +119,7 @@ function DiscrepancyList({ trend }) {
           ))}
         </tbody>
       </table>
+      <Pagination {...paged} unit="hari" />
     </div>
   );
 }

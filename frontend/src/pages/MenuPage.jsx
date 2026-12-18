@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { menuApi, getErrorMessage, getFieldErrors } from '../services/api.js';
-import { Alert, Card, EmptyState, FieldError, PageHeader, Spinner } from '../components/ui.jsx';
+import { Alert, Card, EmptyState, FieldError, PageHeader, Pagination, Spinner, usePaged } from '../components/ui.jsx';
 import { formatRupiah, MENU_CATEGORIES } from '../utils/format.js';
 
 const EMPTY_FORM = { id: null, name: '', category: '', price: '' };
@@ -13,6 +13,7 @@ export default function MenuPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
+  const paged = usePaged(menus, 10);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -112,7 +113,7 @@ export default function MenuPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {menus.map((m) => (
+                  {paged.pageItems.map((m) => (
                     <tr key={m.id} className={m.isActive ? '' : 'text-slate-400'}>
                       <td>{m.name}</td>
                       <td>{m.category}</td>
@@ -134,6 +135,7 @@ export default function MenuPage() {
                   ))}
                 </tbody>
               </table>
+              <Pagination {...paged} unit="menu" />
             </div>
           )}
         </Card>

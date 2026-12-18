@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
 /** Empat menu utama. Fitur lain ada di halaman "Lainnya". */
@@ -25,6 +25,12 @@ export default function Layout() {
   const navigate = useNavigate();
   // Mode fokus: dipakai form Tutup Shift agar layar hanya berisi langkah yang sedang dikerjakan
   const [focus, setFocus] = useState(false);
+  const { pathname } = useLocation();
+
+  // Pindah halaman selalu mulai dari atas, bukan dari posisi scroll halaman sebelumnya
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   const handleLogout = () => {
     logout();

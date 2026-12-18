@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { menuApi, stockApi, revenueApi, reconcileApi, getErrorMessage, getFieldErrors } from '../services/api.js';
-import { Alert, Card, FieldError, PageHeader, Spinner, StatusBadge } from '../components/ui.jsx';
+import { Alert, CategoryTabs, Card, FieldError, PageHeader, Spinner, StatusBadge } from '../components/ui.jsx';
 import { formatDifference, formatRupiah, groupByCategory, todayISO } from '../utils/format.js';
 
 export default function InputHarianPage() {
@@ -15,6 +15,7 @@ export default function InputHarianPage() {
   const [message, setMessage] = useState({ type: '', text: '' });
   const [fieldErrors, setFieldErrors] = useState({});
   const [result, setResult] = useState(null);
+  const [category, setCategory] = useState('');
 
   // Muat menu + data yang sudah tersimpan untuk tanggal terpilih
   useEffect(() => {
@@ -45,6 +46,14 @@ export default function InputHarianPage() {
     [menus, quantities],
   );
 
+  // Menu ditampilkan per kategori supaya halaman tidak terlalu panjang
+  const groups = useMemo(() => groupByCategory(menus), [menus]);
+  const activeGroup = groups.find((g) => g.category === category) ?? groups[0];
+  const filledPerCategory = useMemo(
+    () => Object.fromEntries(groups.map((g) => [g.category, g.items.filter((m) => quantities[m.id] !== '' && quantities[m.id] != null).length])),
+    [groups, quantities],
+  );
+
   const validate = () => {
     const errors = {};
     const filled = menus.filter((m) => quantities[m.id] !== '');
@@ -56,6 +65,9 @@ export default function InputHarianPage() {
     if (revenue === '') errors.amount = 'Kolom omset wajib diisi';
     else if (!Number.isInteger(Number(revenue)) || Number(revenue) < 0) errors.amount = 'Omset harus angka ≥ 0';
     setFieldErrors(errors);
+    // Buka kategori yang berisi kesalahan pertama agar langsung terlihat
+    const firstBad = menus.find((m) => errors[`qty-${m.id}`]);
+    if (firstBad) setCategory(firstBad.category);
     return Object.keys(errors).length === 0;
   };
 
@@ -109,12 +121,16 @@ export default function InputHarianPage() {
           <Card title="Stok Keluar (porsi)" className="lg:col-span-2">
             <p className="-mt-2 mb-3 text-xs text-slate-500">Kosongkan menu yang tidak terjual.</p>
             <FieldError message={fieldErrors.items} />
+            <CategoryTabs
+              categories={groups.map((g) => g.category)}
+              value={activeGroup?.category}
+              onChange={setCategory}
+              badge={filledPerCategory}
+            />
             <div className="space-y-5">
-              {groupByCategory(menus).map((group) => (
+              {activeGroup && [activeGroup].map((group) => (
                 <fieldset key={group.category}>
-                  <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-brand-700">
-                    {group.category}
-                  </legend>
+                  <legend className="sr-only">{group.category}</legend>
                   <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
                     {group.items.map((m) => (
                       <div key={m.id}>
